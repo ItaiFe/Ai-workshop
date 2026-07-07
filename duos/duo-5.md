@@ -50,11 +50,11 @@ Repeat forever:
 
 If any board differs on these, the chain breaks. **Do not change them.**
 
-### 3.1 Radio (LoRa, 433 MHz)
+### 3.1 Radio (LoRa, 868 MHz)
 
 | Parameter | Value |
 |---|---|
-| Frequency | **433.0 MHz** |
+| Frequency | **868.0 MHz** |
 | Spreading factor | **SF9** |
 | Bandwidth | **125 kHz** |
 | Coding rate | **4/5** |
@@ -139,7 +139,7 @@ On your serial monitor you can see your board:
  listen for ......... from_id == 4   (+ MAGIC ok + CRC ok)
  my frame ........... from_id=5, hop_count=5, [my contrib] + [caught frame]
  cycle .............. listen X s -> transmit X s -> repeat   (X=5)
- radio .............. 433.0 MHz, SF9, BW125, CR4/5, sync 0x34, +14 dBm
+ radio .............. 868.0 MHz, SF9, BW125, CR4/5, sync 0x34, +14 dBm
  MAGIC .............. 0x42 0x54     CRC .. CRC-16/CCITT over MAGIC..payload
 ```
 

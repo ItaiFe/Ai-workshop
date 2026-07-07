@@ -8,7 +8,7 @@
  *
  * This is the facilitator's board. It never listens. Flash it, power it, walk away.
  *
- * Hardware: ST NUCLEO-WL55JC1 (STM32WL55, on-chip sub-GHz LoRa radio), 433 MHz.
+ * Hardware: ST NUCLEO-WL55JC1 (STM32WL55, on-chip sub-GHz LoRa radio), 868 MHz.
  * Toolchain: Arduino / STM32duino  +  RadioLib (jgromes/RadioLib).
  *
  * Board select (Arduino IDE): STM32 MCU based boards -> Nucleo-64 ->
@@ -19,6 +19,9 @@
  * ---------------------------------------------------------------------------
  */
 static const char *SEED_SENTENCE = "Coconuts";
+
+/* Gap between transmissions, in milliseconds. Larger = slower broadcast. */
+static const uint32_t SEED_TX_INTERVAL_MS = 3000;
 
 #include <RadioLib.h>
 #include "bt_protocol.h"
@@ -69,7 +72,7 @@ void setup() {
   // Bring up the radio with our shared on-air parameters (EXERCISE.md §4.1).
   // begin(freq, bw, sf, cr, syncWord, power, preambleLength, tcxoVoltage)
   int st = radio.begin(
-      BT_LORA_FREQ_MHZ,     // 433.0 MHz
+      BT_LORA_FREQ_MHZ,     // 868.0 MHz
       BT_LORA_BW_KHZ,       // 125 kHz
       BT_LORA_SF,           // SF9
       BT_LORA_CR,           // CR 4/5
@@ -110,6 +113,6 @@ void loop() {
     Serial.print(F("  tx err "));
     Serial.println(st);
   }
-  // Small gap between bursts so receivers get airtime to process.
-  delay(500);
+  // Gap between bursts so receivers get airtime to process.
+  delay(SEED_TX_INTERVAL_MS);
 }

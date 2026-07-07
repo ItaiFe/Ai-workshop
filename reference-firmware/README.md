@@ -29,7 +29,7 @@ reference-firmware/
 4. Upload. Open Serial Monitor @ **115200 baud**.
 5. You should see the seed sentence, the frame length, then `tx ok` lines repeating.
 
-The seed now transmits `from_id=0, hop_count=0` continuously on 433 MHz. Link #1 can latch it.
+The seed now transmits `from_id=0, hop_count=0` continuously on 868 MHz. Link #1 can latch it.
 
 ## The on-air contract
 

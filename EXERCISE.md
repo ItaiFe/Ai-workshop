@@ -2,7 +2,7 @@
 
 > **Your mission:** with **Claude Code** as your pair-programmer, write the firmware for one
 > link in a physical radio chain. A message is born at device `#0`, hops pair-to-pair over
-> **433 MHz LoRa**, and every link wraps it in its own layer. The final device peels all the
+> **868 MHz LoRa**, and every link wraps it in its own layer. The final device peels all the
 > layers off and prints the whole sentence. **The drift is the point.**
 
 ---
@@ -53,7 +53,7 @@ Think of it as three layers — this is a real, if tiny, protocol stack:
 |------|------|----------------|
 | **L3 — Application** | *Contribution* | Your link's own text snippet added to the sentence |
 | **L2 — Framing** | *Header + nesting* | `from_id`, length, and the nested inner frame |
-| **L1 — Physical** | *LoRa radio* | 433 MHz on-air params + MAGIC + CRC on the raw bytes |
+| **L1 — Physical** | *LoRa radio* | 868 MHz on-air params + MAGIC + CRC on the raw bytes |
 
 **Nesting rule (the heart of it):**
 
@@ -78,11 +78,11 @@ order, and prints the full sentence + the path of ids it travelled.
 
 If any of these differ between boards, they won't hear each other. **Do not change them.**
 
-### 4.1 Radio parameters (LoRa, 433 MHz)
+### 4.1 Radio parameters (LoRa, 868 MHz)
 
 | Parameter | Value |
 |---|---|
-| Frequency | **433.0 MHz** |
+| Frequency | **868.0 MHz** |
 | Spreading factor (SF) | **9** |
 | Bandwidth | **125 kHz** |
 | Coding rate | **4/5** |
@@ -91,8 +91,9 @@ If any of these differ between boards, they won't hear each other. **Do not chan
 | TX power | **14 dBm** |
 | CRC (radio) | **ON** |
 
-> These are the low-band LoRa defaults for the **NUCLEO-WL55JC1**. Your facilitator will confirm
-> the exact channel if the room needs to shift off 433.0.
+> 868 MHz is the EU high band, which matches the **NUCLEO-WL55JC1**'s RF matching network for
+> good range. (Make sure 868 MHz is licence-free in your region.) Your facilitator will confirm
+> the exact channel if the room needs to shift off 868.0.
 
 ### 4.2 Frame format (bytes, big-endian)
 
@@ -205,7 +206,7 @@ It will probably be gloriously mangled. **That's broken telephone.** 🎉
  accept frame iff ... MAGIC ok AND CRC ok AND from_id == N-1
  my frame ........... HEADER(from_id=N, hop_count=N) + [my contrib] + [caught frame]
  cycle .............. listen X s  ->  transmit X s  ->  repeat   (X=5 default)
- radio .............. 433.0 MHz, SF9, BW125, CR4/5, sync 0x34, +14 dBm
+ radio .............. 868.0 MHz, SF9, BW125, CR4/5, sync 0x34, +14 dBm
  MAGIC .............. 0x42 0x54
  CRC ................ CRC-16/CCITT over MAGIC..end-of-payload
 ```

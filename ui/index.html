@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Broken Telephone · Signal Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #07090c;
+    --bg-panel:  #0d1117;
+    --ink:       #e8eef4;
+    --signal:    #39ff88;   /* phosphor green — integrity / live link */
+    --drift:     #ffb340;   /* amber — the mutated result */
+    --loss:      #ff4d8d;   /* magenta — loss / the joke */
+    --slate:     #5b6673;   /* dim chrome */
+    --line:      #1b232d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+  body {
+    background:
+      radial-gradient(120% 80% at 50% -10%, #0f1620 0%, var(--bg) 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* faint moving scanlines — the oscilloscope grid */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none;
+    background-image: repeating-linear-gradient(
+      0deg, rgba(57,255,136,0.03) 0 1px, transparent 1px 3px);
+    mix-blend-mode: screen;
+    animation: drift-grid 14s linear infinite;
+  }
+  @keyframes drift-grid { to { transform: translateY(3px); } }
+
+  /* ---------- top bar ---------- */
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 22px 40px;
+    border-bottom: 1px solid var(--line);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .wordmark { font-family:"Space Grotesk"; font-weight:700; font-size: 20px; letter-spacing: -0.02em; }
+  .wordmark b { color: var(--signal); }
+  .status {
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--slate); display: flex; align-items: center; gap: 10px;
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--slate); box-shadow: 0 0 0 0 rgba(57,255,136,0);
+  }
+  .status.live .dot { background: var(--signal); animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(57,255,136,.5); }
+    100% { box-shadow: 0 0 0 12px rgba(57,255,136,0); }
+  }
+
+  /* ---------- stage ---------- */
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 6vw; gap: 3.2vh; position: relative;
+  }
+
+  .eyebrow {
+    font-family:"JetBrains Mono"; font-size: 13px; letter-spacing: 0.34em;
+    text-transform: uppercase; color: var(--slate);
+  }
+  .eyebrow .seed { color: var(--signal); }
+
+  /* the hero sentence */
+  .sentence {
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 6.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-align: center;
+    max-width: 20ch;
+    color: var(--drift);
+    text-shadow: 0 0 34px rgba(255,179,64,0.28);
+    min-height: 1.1em;
+  }
+  .sentence .caret {
+    display: inline-block; width: 0.5ch; margin-left: 2px;
+    background: var(--drift); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- the chain of stations (the signature) ---------- */
+  .chain {
+    display: flex; align-items: stretch; gap: 0;
+    flex-wrap: wrap; justify-content: center;
+    max-width: 92vw;
+  }
+  .station {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 14px 18px; min-width: 96px;
+    opacity: 0; transform: translateY(10px) scale(0.96);
+  }
+  .station.show { animation: pop 0.42s cubic-bezier(.2,.9,.25,1) forwards; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+
+  .station .id {
+    font-family:"JetBrains Mono"; font-weight:700; font-size: 12px;
+    color: var(--bg); background: var(--signal);
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    box-shadow: 0 0 18px rgba(57,255,136,0.45);
+  }
+  .station.seed .id { background: var(--signal); }
+  .station:not(.seed) .id { background: var(--drift); box-shadow: 0 0 18px rgba(255,179,64,0.4); }
+
+  .station .text {
+    font-family:"JetBrains Mono"; font-size: clamp(13px, 1.3vw, 17px);
+    color: var(--ink); max-width: 16ch; text-align: center;
+    word-break: break-word;
+  }
+  .station .role {
+    font-family:"JetBrains Mono"; font-size: 10px; letter-spacing:0.12em;
+    text-transform: uppercase; color: var(--slate);
+  }
+  /* the hop arrow between stations */
+  .hop {
+    align-self: center; color: var(--line);
+    font-size: 22px; padding: 0 2px; opacity: 0;
+  }
+  .hop.show { animation: pop 0.42s ease forwards; color: var(--slate); }
+
+  /* ---------- idle radar ---------- */
+  .idle {
+    display: flex; flex-direction: column; align-items: center; gap: 26px;
+  }
+  .radar {
+    width: 180px; height: 180px; border-radius: 50%;
+    border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle, transparent 60%, rgba(57,255,136,0.04) 100%);
+  }
+  .radar::before {
+    content:""; position:absolute; inset:0;
+    background: conic-gradient(from 0deg, rgba(57,255,136,0.28), transparent 28%);
+    animation: sweep 2.6s linear infinite;
+  }
+  .radar::after {
+    content:""; position:absolute; inset:38%;
+    border:1px solid var(--line); border-radius:50%;
+  }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .idle .msg {
+    font-family:"JetBrains Mono"; letter-spacing:0.18em; text-transform:uppercase;
+    font-size: 13px; color: var(--slate);
+  }
+
+  /* ---------- footer metrics ---------- */
+  footer {
+    display: flex; gap: 34px; justify-content: center;
+    padding: 20px; border-top: 1px solid var(--line);
+    font-family:"JetBrains Mono"; font-size: 12px; color: var(--slate);
+  }
+  .metric b { color: var(--ink); font-weight:700; }
+  .metric .u { color: var(--slate); }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::after, .radar::before, .status.live .dot { animation: none; }
+    .station, .hop { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wordmark">BROKEN<b>·</b>TELEPHONE <span style="color:var(--slate);font-weight:400">/ signal out</span></div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">connecting…</span></div>
+  </header>
+
+  <main>
+    <!-- idle state -->
+    <div class="idle" id="idle">
+      <div class="radar"></div>
+      <div class="msg" id="idleMsg">listening for the last link · id 5</div>
+    </div>
+
+    <!-- reveal state -->
+    <div class="reveal hidden" id="reveal" style="display:flex;flex-direction:column;align-items:center;gap:3.2vh;">
+      <div class="eyebrow">seed <span class="seed" id="seedWord">—</span> &nbsp;·&nbsp; survived <span id="hopN">0</span> links</div>
+      <div class="sentence" id="sentence"></div>
+      <div class="chain" id="chain"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="metric">rssi <b id="mRssi">—</b> <span class="u">dBm</span></div>
+    <div class="metric">layers <b id="mLayers">—</b></div>
+    <div class="metric">receptions <b id="mCount">0</b></div>
+    <div class="metric">port <b id="mPort">—</b></div>
+  </footer>
+
+<script>
+  const WS_PORT = "__WS_PORT__";
+  const $ = (id) => document.getElementById(id);
+
+  let receptions = 0;
+
+  function setStatus(text, live) {
+    $("statusText").textContent = text;
+    $("status").classList.toggle("live", !!live);
+  }
+
+  function typeSentence(text) {
+    const el = $("sentence");
+    el.innerHTML = "";
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    caret.innerHTML = "&nbsp;";
+    el.appendChild(caret);
+    let i = 0;
+    const speed = Math.max(24, Math.min(60, 900 / Math.max(text.length, 1)));
+    (function step() {
+      if (i <= text.length) {
+        caret.insertAdjacentText("beforebegin", text[i - 1] || "");
+        i++;
+        setTimeout(step, speed);
+      } else {
+        setTimeout(() => caret.remove(), 1200);
+      }
+    })();
+  }
+
+  function renderChain(layers) {
+    const chain = $("chain");
+    chain.innerHTML = "";
+    // layers arrive seed-first: id 0, 1, ... 5
+    layers.forEach((layer, idx) => {
+      const st = document.createElement("div");
+      st.className = "station" + (layer.id === 0 ? " seed" : "");
+      st.innerHTML = `
+        <div class="id">${layer.id}</div>
+        <div class="text">${escapeHtml(layer.text) || "·"}</div>
+        <div class="role">${layer.id === 0 ? "seed" : "link"}</div>`;
+      chain.appendChild(st);
+
+      if (idx < layers.length - 1) {
+        const hop = document.createElement("div");
+        hop.className = "hop";
+        hop.textContent = "→";
+        chain.appendChild(hop);
+      }
+    });
+    // propagate left-to-right, like the packet climbing the chain
+    const nodes = chain.querySelectorAll(".station, .hop");
+    nodes.forEach((n, k) => setTimeout(() => n.classList.add("show"), 120 * k));
+  }
+
+  function escapeHtml(s) {
+    return (s || "").replace(/[&<>"']/g, (c) => (
+      {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  function onReception(data) {
+    receptions++;
+    $("idle").classList.add("hidden");
+    $("reveal").classList.remove("hidden");
+
+    const layers = data.layers || [];
+    const seed = layers.find((l) => l.id === 0);
+    $("seedWord").textContent = seed ? seed.text : "—";
+    $("hopN").textContent = layers.length ? layers.length - 1 : 0;
+    $("mLayers").textContent = layers.length || "—";
+    $("mCount").textContent = receptions;
+
+    renderChain(layers);
+    typeSentence(data.sentence || "");
+  }
+
+  function connect() {
+    const ws = new WebSocket(`ws://${location.hostname}:${WS_PORT}`);
+    ws.onopen = () => setStatus("live · waiting for the chain", true);
+    ws.onclose = () => { setStatus("bridge offline · retrying", false);
+                         setTimeout(connect, 1500); };
+    ws.onerror = () => ws.close();
+    ws.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch { return; }
+      if (d.type === "reception") {
+        onReception(d);
+      } else if (d.type === "status") {
+        if (/@/.test(d.line)) $("mPort").textContent = d.line.split(" ")[2] || "—";
+        setStatus(d.line, /connected|live|UI connected/.test(d.line));
+      } else if (d.type === "log") {
+        const m = d.line.match(/RSSI\s+(-?\d+(\.\d+)?)/);
+        if (m) $("mRssi").textContent = m[1];
+      }
+    };
+  }
+  connect();
+</script>
+</body>
+</html>

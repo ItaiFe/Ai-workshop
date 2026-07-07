@@ -29,8 +29,11 @@
 #include <stdint.h>
 #include <string.h>
 
-/* ---- On-air radio parameters (LoRa, 433 MHz). Keep identical on every board. ---- */
-#define BT_LORA_FREQ_MHZ     433.0f
+/* ---- On-air radio parameters (LoRa, 868 MHz EU). Keep identical on every board. ----
+ * NOTE: the NUCLEO-WL55JC1 RF matching network is tuned for the high band, so we use
+ * 868 MHz for reliable range. (The chip supports 433, but the board antenna does not
+ * radiate well there.) 868 MHz is the EU ISM band — check it is legal in your region. */
+#define BT_LORA_FREQ_MHZ     868.0f
 #define BT_LORA_SF           9
 #define BT_LORA_BW_KHZ       125.0f
 #define BT_LORA_CR           5        /* coding rate 4/5 -> the "5" */
@@ -134,6 +137,33 @@ static inline int bt_parse_frame(const uint8_t *buf, uint16_t len,
   if (hop_count)   *hop_count   = buf[3];
   if (payload_off) *payload_off = BT_HEADER_LEN;
   if (payload_len) *payload_len = plen;
+  return 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Peel ONE layer.                                                            */
+/*                                                                            */
+/* Given a pointer to a frame's PAYLOAD and its length, split it into:        */
+/*   - this layer's CONTRIBUTION (contrib_ptr / contrib_len), and             */
+/*   - the nested inner frame that follows (inner_ptr / inner_len).           */
+/*                                                                            */
+/* If there is no nested frame (inner_len == 0) we've reached the seed layer. */
+/* Returns 1 on success, 0 if the payload is malformed.                       */
+/* -------------------------------------------------------------------------- */
+static inline int bt_peel_payload(const uint8_t *payload, uint16_t payload_len,
+                                  const uint8_t **contrib_ptr, uint8_t *contrib_len,
+                                  const uint8_t **inner_ptr, uint16_t *inner_len) {
+  if (payload_len < 1) return 0;
+  uint8_t clen = payload[0];
+  if ((uint16_t)(1 + clen) > payload_len) return 0;   /* contrib overruns payload */
+
+  if (contrib_ptr) *contrib_ptr = &payload[1];
+  if (contrib_len) *contrib_len = clen;
+
+  uint16_t rest_off = (uint16_t)(1 + clen);
+  uint16_t rest_len = (uint16_t)(payload_len - rest_off);
+  if (inner_ptr) *inner_ptr = rest_len ? &payload[rest_off] : (const uint8_t *)0;
+  if (inner_len) *inner_len = rest_len;
   return 1;
 }
 
